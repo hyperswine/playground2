@@ -1,19 +1,3 @@
-rank_compare O (pair CountA IdA) (pair CountB IdB) <-
-  ( CountA > CountB -> O = lt
-  ; CountA < CountB -> O = gt
-  ; IdA < IdB -> O = lt
-  ; IdA > IdB -> O = gt
-  ; O = eq ).
-
-parse_ids [] [].
-parse_ids [Line | Lines] [Id | Ids] <- str_num Line Id, parse_ids Lines Ids.
-
-read_ids : unsafe.
-read_ids Ids <-
-  read_file "data/d1.txt" S,
-  str_lines S Lines,
-  parse_ids Lines Ids.
-
 # Run-length encode a sorted list into pair Count Id terms.
 runs [] [].
 runs [X | Xs] Pairs <- run X 1 Xs Pairs.
@@ -22,19 +6,87 @@ run X N [] [pair N X].
 run X N [X | Xs] Pairs <- N1 is N + 1, run X N1 Xs Pairs.
 run X N [Y | Ys] [pair N X | Pairs] <- X < Y, run Y 1 Ys Pairs.
 
-# rank_compare: yours, unchanged.
-
-ranked_entries : unsafe.
-ranked_entries Entries <-
-  read_ids Ids,
+d1_ranked_entries Ids Entries <-
   msort Ids Sorted,
   runs Sorted Pairs,
   predsort rank_compare Pairs Ranked,
   take Ranked 3 Entries.
 
-ranked : unsafe.
-ranked Rank Id N <-
-  ranked_entries Entries,
+d1_ranked Ids Rank Id N <-
+  d1_ranked_entries Ids Entries,
   nth1 Rank Entries (pair N Id).
 
-> ranked Rank Id N?
+rank_compare O (pair CountA IdA) (pair CountB IdB) <-
+  ( CountA > CountB -> O = lt
+  ; CountA < CountB -> O = gt
+  ; IdA < IdB -> O = lt
+  ; IdA > IdB -> O = gt
+  ; O = eq ).
+
+# > ranked Rank Id N?
+
+# D2
+
+# roygbv
+
+colour 'r' 0. colour 'o' 1. colour 'y' 2. colour 'g' 3. colour 'b' 4. colour 'v' 5.
+
+# step C (pair Pos Total) (pair Next Sum) <-
+#   colour C Next,
+#   Sum is Total + (Next - Pos + 5) % 6 + 1.
+
+# travel Program Total <-
+#   str_chars Program Cs,
+#   foldl step Cs (pair 0 0) (pair _ Total).
+
+# > travel "obbvb" Obbvb,
+#   travel "roygbv" Roygbv,
+#   travel "vbgyor" Vbgyor,
+#   travel "vvvvvv" Vvvvvv,
+#   read_file "data/d2.txt" Data,
+#   trim Data Program,
+#   travel Program D2?
+
+# take the next character, run colour c Next and compute T(i+1) based on T(i) then recurse
+distance Pos T0 T -> [C], { colour C Next, T1 is T0 + (Next - Pos - 1) % 6 + 1 }, distance Next T1 T.
+distance _ T T -> [].
+
+trip T -> distance 0 0 T, ("\n" ; []).
+
+# main : io.
+# main [] -> phrase_from_file (trip T) "data/d2.txt", say (fmt "~d\n" [T]).
+
+# D1 pure
+
+<- import "std/dcg".
+
+d1_digits [D | Ds] -> [D], { D >= '0', D <= '9' }, d1_digits Ds.
+d1_digits [] -> [].
+
+d1_lines [Id | Ids] ->
+  d1_digits Ds, "\n",
+  { str_chars S Ds, str_num S Id },
+  d1_lines Ids.
+d1_lines [Id] ->
+  d1_digits Ds, eos,
+  { str_chars S Ds, str_num S Id }.
+d1_lines [] -> [].
+
+d1_input Ids -> d1_lines Ids, eos.
+
+d1_top_three Ids Top <-
+  msort Ids Sorted,
+  runs Sorted Pairs,
+  predsort rank_compare Pairs Ranked,
+  take Ranked 3 Top.
+
+d1_product [] 1.
+d1_product [pair _ Id | Entries] P <-
+  d1_product Entries Rest,
+  P is Id * Rest.
+
+main : io.
+main [] ->
+  phrase_from_file (d1_input Ids) "data/d1.txt",
+  { d1_top_three Ids Top, d1_product Top P },
+  say (fmt "~w\n~d\n" [Top, P]).
