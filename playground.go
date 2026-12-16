@@ -32,14 +32,13 @@ func topN(ids []int, n int) []idCount {
 	}
 
 	// passing a lambda function into SortFunc. SortFunc appears to be a method for the type slices
-	slices.SortFunc(entries, func(a, b, idCount) int {
+	slices.SortFunc(entries, func(a, b idCount) int {
 		// some languages have this like python with walrus operator, assign and compare in one go. Note they use a "cmp" namespace to compare integers
 		// cmp.Compare is true when a1 > a2. If c is 0 then skip
 		if c := cmp.Compare(b.Count, a.Count); c != 0 {
 			return c
 		}
 		return cmp.Compare(a.ID, b.ID)
-
 	})
 
 	// from index 0 to index m where m is min(n, |entries|)
@@ -96,7 +95,7 @@ func main() {
 	fmt.Println("Sample top three:", sampleTop)
 	fmt.Println("Sample answer:", product(sampleTop))
 
-	ids, err := readIDs("d1.txt")
+	ids, err := readIDs("data/d1.txt")
 	if err != nil {
 		log.Fatal(err)
 	}
