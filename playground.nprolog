@@ -1,40 +1,40 @@
-container : dynamic.
+rank_compare O (pair CountA IdA) (pair CountB IdB) <-
+  ( CountA > CountB -> O = lt
+  ; CountA < CountB -> O = gt
+  ; IdA < IdB -> O = lt
+  ; IdA > IdB -> O = gt
+  ; O = eq ).
 
-load_lines : unsafe.
-load_lines [].
-load_lines [Line | Lines] <-
-  str_num Line Id,
-  assert (container Id),
-  load_lines Lines.
+parse_ids [] [].
+parse_ids [Line | Lines] [Id | Ids] <- str_num Line Id, parse_ids Lines Ids.
 
-load_file : unsafe.
-load_file <-
+read_ids : unsafe.
+read_ids Ids <-
   read_file "data/d1.txt" S,
   str_lines S Lines,
-  load_lines Lines.
+  parse_ids Lines Ids.
 
-seen : table.
-seen Id <- container Id.
+# Run-length encode a sorted list into pair Count Id terms.
+runs [] [].
+runs [X | Xs] Pairs <- run X 1 Xs Pairs.
 
-count : table.
-count Id N <- seen Id, aggregate_all count (container Id) N.
+run X N [] [pair N X].
+run X N [X | Xs] Pairs <- N1 is N + 1, run X N1 Xs Pairs.
+run X N [Y | Ys] [pair N X | Pairs] <- X < Y, run Y 1 Ys Pairs.
 
-rank_compare O (pair CountA IdA) (pair CountB IdB) <-
-  (CountA > CountB -> O = lt
-   ; CountA < CountB -> O = gt
-   ; IdA < IdB -> O = lt
-   ; IdA > IdB -> O = gt
-   ; O = eq).
+# rank_compare: yours, unchanged.
 
 ranked_entries : unsafe.
 ranked_entries Entries <-
-  findall (pair Count Id) (count Id Count) Pairs,
-  predsort rank_compare Pairs Sorted,
-  take Sorted 3 Entries.
+  read_ids Ids,
+  msort Ids Sorted,
+  runs Sorted Pairs,
+  predsort rank_compare Pairs Ranked,
+  take Ranked 3 Entries.
 
 ranked : unsafe.
 ranked Rank Id N <-
   ranked_entries Entries,
   nth1 Rank Entries (pair N Id).
 
-> load_file, ranked Rank Id N?
+> ranked Rank Id N?
