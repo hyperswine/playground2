@@ -59,6 +59,7 @@ func product(entries []idCount) int {
 	return p // semantically returns the value, could be good to just move it if its a pointer to a large number - but will have to make a pointer in the first place
 }
 
+// this takes both the job of opening the filepath, getting a handle then reading the actual stuff
 func readIDs(path string) ([]int, error) {
 	f, err := os.Open(path) // common pattern in go it appears. Return a handle and an error code, handle not valid if error code is an error
 
@@ -89,8 +90,10 @@ func readIDs(path string) ([]int, error) {
 	return ids, sc.Err()
 }
 
-func main() {
+func main1() {
 	sample := []int{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76}
+
+	// always succeeds, assumed
 	sampleTop := topN(sample, 3)
 	fmt.Println("Sample top three:", sampleTop)
 	fmt.Println("Sample answer:", product(sampleTop))
@@ -99,6 +102,66 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	// always succeeds, assumed
 	top := topN(ids, 3)
+
 	fmt.Printf("Top three: %v; answer: %d\n", top, product(top))
+}
+
+/// D2
+
+// Day 2: Fulminating Farmland — total distance the robot travels.
+
+const waypoints = "roygbv"
+
+// travel returns the distance covered by following program from a red waypoint.
+func travel(program string) (int, error) {
+	pos, total := 0, 0
+
+	// not using range based loop
+	for i := 0; i < len(program); i++ {
+		// function for strings namespace
+		next := strings.IndexByte(waypoints, program[i])
+
+		if next < 0 {
+			return 0, fmt.Errorf("invalid waypoint color %q at offset %d", program[i], i)
+		}
+		// Distance to the next waypoint of that color, 1..6.
+		// Go's % keeps the dividend's sign, so add 6 before taking it.
+		total += (next-pos+5)%6 + 1
+		pos = next // manual way to do it
+	}
+	return total, nil
+}
+
+func main2() {
+	// provided examples
+	for _, p := range []string{"obbvb", "roygbv", "vbgyor", "vvvvvv"} {
+		d, err := travel(p)
+		if err != nil {
+			log.Fatal(err) // e.g. 2026/12/16 19:35:57 invalid waypoint color 'k' at offset 0 if you add "kkkkk"
+		}
+
+		fmt.Printf("%s: %d\n", p, d)
+	}
+
+	// read the input
+	data, err := os.ReadFile("data/d2.txt")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// trim leading and trailing spaces then run travel on it directly without intermediate vars
+	d, err := travel(strings.TrimSpace(string(data)))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// will get down to here if it fails in the travel, print both success and error
+	fmt.Println("d2.txt:", d)
+}
+
+func main() {
+	main2()
 }
