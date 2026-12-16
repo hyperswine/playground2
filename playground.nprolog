@@ -1,0 +1,29 @@
+container : dynamic.
+
+load_lines : unsafe.
+load_lines [].
+load_lines [Line | Lines] <-
+  str_num Line Id,
+  assert (container Id),
+  load_lines Lines.
+
+seen : table.
+seen Id <- container Id.
+
+count : table.
+count Id N <- seen Id, findall Id (container Id) Copies, length Copies N.
+
+outranks A B <- count A CountA, count B CountB, CountB < CountA.
+outranks A B <- count A Count, count B Count, A < B.
+
+ranked Rank Id N <-
+  count Id N,
+  findall Other (outranks Other Id) Above,
+  length Above K,
+  K < 3,
+  Rank is K + 1.
+
+> read_file "data/d1.txt" S,
+  str_lines S Lines,
+  load_lines Lines,
+  ranked Rank Id N?
