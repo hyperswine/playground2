@@ -75,15 +75,14 @@ d1_lines [] -> [].
 d1_input Ids -> d1_lines Ids, eos.
 
 d1_top_three Ids Top <-
-  msort Ids Sorted,
-  runs Sorted Pairs,
-  predsort rank_compare Pairs Ranked,
-  take Ranked 3 Top.
+  d1_ranked_entries Ids Top.
 
-d1_product [] 1.
-d1_product [pair _ Id | Entries] P <-
-  d1_product Entries Rest,
-  P is Id * Rest.
+d1_pair_id (pair _ Id) Id.
+d1_multiply Id Acc Result <- Result is Acc * Id.
+
+d1_product Entries P <-
+  maplist d1_pair_id Entries Ids,
+  foldl d1_multiply Ids 1 P.
 
 main : io.
 main [] ->
