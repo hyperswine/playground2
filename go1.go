@@ -1,3 +1,5 @@
+//go:build ignore
+
 package main
 
 // cannot do this, must use new lines

@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import { readFileSync } from "node:fs"
 
 // technically all [] arrays in JS are just objects with indices, and growable and shrinkable auto
